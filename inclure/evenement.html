@@ -1,0 +1,14 @@
+[(#REM) Un événement de l'agenda, dans une liste <ul>. Paramètre : id_evenement ]
+<BOUCLE_evenement(EVENEMENTS){id_evenement}>
+<li class="mb-4">
+  <div class="txt-bleu-clair">
+    [(#DATE_DEBUT|agenda_affdate_debut_fin{#DATE_FIN,#HORAIRE})]
+  </div>
+  <div class="large"><b>#TITRE</b></div>
+  [<div class="small">(#LIEU)[, (#ADRESSE|PtoBR)]</div>]
+  [<div class="mt-2">(#DESCRIPTIF)</div>]
+  <BOUCLE_article(ARTICLES){id_article}>
+    <a class="small" href="#URL_ARTICLE">En savoir plus</a>
+  </BOUCLE_article>
+</li>
+</BOUCLE_evenement>

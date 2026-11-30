@@ -20,7 +20,7 @@ done:** the core upgrade migration from 4.4.16, which runs on the first visit to
 | | Version | Pinned in |
 |---|---|---|
 | SPIP core | **4.4.21** | `core.lock` (official zip, sha256-pinned) |
-| 10 contrib plugins | see below | `plugins.lock` (sha256 per archive) |
+| 12 contrib plugins | see below | `plugins.lock` (sha256 per archive) |
 | Site templates | this repository | build context |
 
 4.4.21 is the floor: 4.4.20 fixes CVE-2026-77647 only, and the publisher released
@@ -48,8 +48,20 @@ within the same major, all of them:
 | verifier | 3.9.2 | 3.9.2 | |
 | yaml | 3.2.0 | 3.2.0 | |
 
+Added after the rebuild (not part of the recovered install):
+
+| Plugin | Pinned | Why |
+|---|---|---|
+| agenda | 5.2.1 | events displayed on `agenda.html` |
+| calendriermini | 4.1.1 | required by agenda (`#CALENDRIER_MINI`) |
+
+Agenda ships a public sign-up form (`participer_evenement`). It stays inert: it only
+renders for events whose `inscription` flag is set, the checkbox for that flag is hidden
+unless `$GLOBALS['agenda_affiche_inscription']` is defined (it is not), and no template
+calls `#FORMULAIRE_PARTICIPER_EVENEMENT`. Keep it that way unless sign-ups are wanted.
+
 Composer is not an option for these: `get.spip.net/composer` carries 83 packages and
-none of the ten are among them. The SVP depot (`plugins.spip.net/depots/principal.xml`)
+none of the contrib plugins are among them. The SVP depot (`plugins.spip.net/depots/principal.xml`)
 serves immutable per-version archives, so `plugins.lock` records a sha256 for each and
 `bin/fetch-plugins.sh` fails the build on any mismatch.
 
