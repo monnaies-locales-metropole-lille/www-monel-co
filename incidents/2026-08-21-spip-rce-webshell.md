@@ -820,7 +820,7 @@ Ordered by urgency. Items 4–6 are the immediate priorities.
 | 12 | Restrict backup permissions — `/var/lib/postgresql/backups/` must not be world-readable (`chmod 700`, or `umask 077` in `pg_backup_rotated.sh`) | Pending |
 | 13 | Enable PostgreSQL `log_connections` / `log_disconnections` so this gap cannot recur (§5.5) | Pending |
 | 14 | Verify Discourse backup exposure (`/var/lib/discourse/sidekiq_data/public/backups/default`) | Pending |
-| 15 | Audit whole host: all crontabs, `~/.ssh/authorized_keys`, and the preprod → prod `postgres` key | Pending |
+| 15 | Audit whole host: all crontabs, `~/.ssh/authorized_keys`, and the preprod → prod `postgres` key | **Partly done — 2026-12-04:** every key authorized for `postgres` on prod removed (deploiement-cyclos `3e036e5`): the preprod sync key plus two RSA keys of unknown origin. `auth.log` 2026-11-01 → 12-04 shows `postgres` logins only from preprod with the sync key; the two unknown keys were never used in that window. Preprod now pulls backups through a read-only `rrsync` account, and prod holds no key to any host (role `backup-sync`). **Still pending:** other accounts' `authorized_keys`, all crontabs |
 | 16 | Check MTA logs/queues for relayed spam; check domain blocklist status | Pending |
 | 17 | CNIL notification — worksheet prepared in `2026-08-21-cnil-notification-draft.md`; **deadline 2026-08-29** (72h from awareness). All technical content complete; only administrative fields outstanding | Pending — owner decision |
 | 17a | Review the 686 embedded PDFs | **Done — 658 are monthly member account statements (18 members, 2022-12 → 2026-07) containing balances, credit limits and counterparty-level transaction history** |
