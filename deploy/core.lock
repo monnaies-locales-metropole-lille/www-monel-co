@@ -23,7 +23,7 @@
 # artifact with one checksum. It also removes composer from the build, so there is
 # no transitive-dependency resolution to pin separately.
 
-SPIP_VERSION=4.4.32
-SPIP_URL=https://files.spip.net/spip/archives/spip-v4.4.32.zip
-SPIP_SHA256=5069232399bd5429fc95c43767f0ff18ea8790efb63ab37a9d1357f558aab919
-SPIP_SIZE=9826904
+SPIP_VERSION=4.4.33
+SPIP_URL=https://files.spip.net/spip/archives/spip-v4.4.33.zip
+SPIP_SHA256=30785505780bd77e945697b71d257ed25de43f1af1256cf2ab7246c14fee17fb
+SPIP_SIZE=9837900
