@@ -1,11 +1,16 @@
 [(#REM)
   Agenda des événements Monel (plugin agenda + calendriermini).
-  Affichage seul : aucun formulaire d'inscription (#FORMULAIRE_PARTICIPER_EVENEMENT)
-  ne doit être appelé ici, voir deploy/README.md.
+  Affichage seul : ne pas appeler ici le formulaire d'inscription du plugin
+  (participer_evenement), voir deploy/README.md. Ne pas écrire sa balise dans ce
+  commentaire : SPIP l'exécuterait.
 
   Sans paramètre : événements à venir ou en cours.
-  Avec ?date=AAAA-MM-JJ (clic dans le mini-calendrier) : événements de ce jour.
+  Avec ?archives=AAAA-MM-JJ (clic dans le mini-calendrier) : événements de ce jour.
+  Ne pas utiliser la variable d'environnement "date" : SPIP la remplit toujours.
 ]
+#SET{jour,#ENV{archives}|affdate{Y-m-d}}
+#SET{jour_debut,#GET{jour}|concat{' 00:00:00'}}
+#SET{jour_fin,#GET{jour}|concat{' 23:59:59'}}
 <!doctype html>
 <html lang="fr">
   <head>
@@ -22,10 +27,10 @@
             <img src="#CHEMIN{img/fleche.svg}">
             <span class="ml-3 large"><b>Agenda</b></span>
           </div>
-          [(#ENV{date}|oui)
+          [(#GET{jour}|oui)
           <div class="col d-flex justify-content-end align-items-center px-0">
             <a class="tag-bleu-clair" href="#URL_PAGE{agenda}">
-              <img class="mr-1" src="#CHEMIN{img/croix.svg}">[(#ENV{date}|affdate)]
+              <img class="mr-1" src="#CHEMIN{img/croix.svg}">[(#GET{jour}|affdate)]
             </a>
           </div>]
         </div>
@@ -36,23 +41,23 @@
           <div class="col-lg-8 order-2 order-lg-1">
             <B_jour>
             <ul class="list-unstyled">
-            <BOUCLE_jour(EVENEMENTS){si #ENV{date}}{!evenement_passe #ENV{date}}{!evenement_a_venir #ENV{date}}{par date_debut}>
+            <BOUCLE_jour(EVENEMENTS){si #GET{jour}}{date_debut<=#GET{jour_fin}}{date_fin>=#GET{jour_debut}}{par date_debut}>
               #INCLURE{fond=inclure/evenement, id_evenement}
             </BOUCLE_jour>
             </ul>
             </B_jour>
-              [(#ENV{date}|oui)<p>Aucun événement ce jour-là.</p>]
+              [(#GET{jour}|oui)<p>Aucun événement ce jour-là.</p>]
             <//B_jour>
 
             <B_a_venir>
             <ul class="list-unstyled">
-            <BOUCLE_a_venir(EVENEMENTS){si #ENV{date}|non}{!evenement_passe}{par date_debut}{pagination 10}>
+            <BOUCLE_a_venir(EVENEMENTS){si #GET{jour}|non}{!evenement_passe}{par date_debut}{pagination 10}>
               #INCLURE{fond=inclure/evenement, id_evenement}
             </BOUCLE_a_venir>
             </ul>
             [<nav class="pagination">(#PAGINATION)</nav>]
             </B_a_venir>
-              [(#ENV{date}|non)<p>Aucun événement à venir pour le moment.</p>]
+              [(#GET{jour}|non)<p>Aucun événement à venir pour le moment.</p>]
             <//B_a_venir>
           </div>
           <div class="col-lg-4 order-1 order-lg-2 mb-4">
