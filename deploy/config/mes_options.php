@@ -101,6 +101,17 @@ $GLOBALS['formulaires_no_spam'][] = 'rejoindre';
 // value across; the article ids are per-database.
 define('_BAZAAR_VIDEO_ID', (int) monel_env('MONEL_BAZAAR_VIDEO_ID', '50'));
 
+// Outgoing mail on non-production copies. Preprod runs on a copy of the production
+// database, which carries production's Facteur (SMTP) settings: without this, a form
+// submitted on preprod would mail real people. SPIP core and Facteur both honour
+// _TEST_EMAIL_DEST: empty blocks every message, an address receives them all.
+// Unset in production. getenv() returns false only when the variable is absent, so
+// an empty value still defines the constant.
+$monel_test_email_dest = getenv('MONEL_TEST_EMAIL_DEST');
+if ($monel_test_email_dest !== false) {
+	define('_TEST_EMAIL_DEST', $monel_test_email_dest);
+}
+
 // ---------------------------------------------------------------------------
 // Cyclos API — not in production
 // ---------------------------------------------------------------------------

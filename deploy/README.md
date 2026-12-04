@@ -351,6 +351,7 @@ changing one is a `docker compose up -d` rather than a rebuild.
 | `MONEL_IMAGE` | — (required) | image tag to run |
 | `MONEL_PORT` | `8090` | localhost port the front proxy targets |
 | `MONEL_BAZAAR_VIDEO_ID` | `50` | SPIP article id of the "comment ça marche" video |
+| `MONEL_TEST_EMAIL_DEST` | unset | set on non-production copies: empty blocks every outgoing mail, an address receives them all (SPIP `_TEST_EMAIL_DEST`) |
 | `CYCLOS_*` | unset | unreleased `cyclos-api` branch; absent in production |
 
 Adding a new one means reading it in `config/mes_options.php` and passing it in
