@@ -100,6 +100,11 @@ FROM php:8.4-apache AS runtime
 RUN set -eux; \
     savedAptMark="$(apt-mark showmanual)"; \
     apt-get update; \
+    # Debian security fixes released after the php:8.4-apache base was built
+    # (e.g. apache2 2.4.72, DSA-6699-1). confold keeps the base image's edited
+    # Apache configuration (envvars, docker-php.conf).
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+        -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold; \
     apt-get install -y --no-install-recommends \
         libicu-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg; \
