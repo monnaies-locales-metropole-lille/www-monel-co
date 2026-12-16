@@ -1,7 +1,7 @@
 # Agent Guidelines for www-monel-co
 
 ## Build/Lint/Test Commands
-- **Compile SCSS**: `sass scss/custom.scss css/custom-bootstrap.css`
+- **SCSS**: no build step — `#CSS{css/bootstrap.css}` is compiled at runtime by the scssphp plugin from the bootstrap4 plugin's `bootstrap.scss`, themed by `css/_variables.scss` and `css/boot-theme.scss`
 - **No test suite** configured for this project
 - **No linting** tools configured
 

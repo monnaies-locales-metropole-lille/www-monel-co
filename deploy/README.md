@@ -20,7 +20,7 @@ done:** the core upgrade migration from 4.4.16, which runs on the first visit to
 | | Version | Pinned in |
 |---|---|---|
 | SPIP core | **4.4.21** | `core.lock` (official zip, sha256-pinned) |
-| 10 contrib plugins | see below | `plugins.lock` (sha256 per archive) |
+| 4 contrib plugins | see below | `plugins.lock` (sha256 per archive) |
 | Site templates | this repository | build context |
 
 4.4.21 is the floor: 4.4.20 fixes CVE-2026-77647 only, and the publisher released
@@ -31,25 +31,25 @@ the current latest — there is no newer release to skip to.
 
 The old install used SPIP's back-office installer, which leaves plugins in
 `spip/plugins/auto/<name>/v<version>/` with no manifest anywhere. Those versions were
-recovered from the directory names and re-pinned against the SVP depot. Four could
-not be pinned as-installed because the depot no longer carries them — patch bumps
-within the same major, all of them:
+recovered from the directory names and re-pinned against the SVP depot. The current
+pins are in `plugins.lock`; each plugin there is one the site actually uses:
 
-| Plugin | Was installed | Pinned | |
-|---|---|---|---|
-| bootstrap4 | 4.7.2 | 4.7.2 | |
-| facteur | 5.4.0 | **5.4.1** | 5.4.0 withdrawn upstream |
-| formidable | 7.5.3 | **7.6.1** | |
-| nospam | 3.0.1 | 3.0.1 | |
-| saisies | 6.3.4 | **6.3.5** | 6.3.4 withdrawn upstream |
-| scssphp | 3.1.1 | **3.1.2** | |
-| select2 | 2.1.0 | **2.1.2** | 2.1.0 withdrawn upstream |
-| spip_bonux | 4.4.1 | 4.4.1 | |
-| verifier | 3.9.2 | 3.9.2 | |
-| yaml | 3.2.0 | 3.2.0 | |
+| Plugin | Needed for |
+|---|---|
+| bootstrap4 | `#CSS{css/bootstrap.css}` — the plugin's `bootstrap.scss`, themed by the site's `css/_variables.scss` and `css/boot-theme.scss` |
+| scssphp | compiles that SCSS at runtime into `local/` (required by bootstrap4) |
+| facteur | outgoing mail (SMTP relay) for the "rejoindre" contact form |
+| nospam | spam protection of that form (`formulaires_no_spam` in `config/mes_options.php`) |
+
+The old install also carried Formidable and its dependencies (saisies, verifier, yaml,
+select2, spip_bonux). No Formidable form was ever created — `spip_formulaires` is
+empty and no article embeds one — so they were removed from the image on 2026-12-16
+to shrink the attack surface. A database restored from before that date still lists
+them as active; SPIP drops them on its own when it no longer finds them, leaving the
+empty `spip_formulaires*` tables behind.
 
 Composer is not an option for these: `get.spip.net/composer` carries 83 packages and
-none of the ten are among them. The SVP depot (`plugins.spip.net/depots/principal.xml`)
+none of these is among them. The SVP depot (`plugins.spip.net/depots/principal.xml`)
 serves immutable per-version archives, so `plugins.lock` records a sha256 for each and
 `bin/fetch-plugins.sh` fails the build on any mismatch.
 
@@ -352,7 +352,7 @@ changing one is a `docker compose up -d` rather than a rebuild.
 | `MONEL_PORT` | `8090` | localhost port the front proxy targets |
 | `MONEL_BAZAAR_VIDEO_ID` | `50` | SPIP article id of the "comment ça marche" video |
 | `MONEL_TEST_EMAIL_DEST` | unset | set on non-production copies: empty blocks every outgoing mail, an address receives them all (SPIP `_TEST_EMAIL_DEST`) |
-| `CYCLOS_*` | unset | unreleased `cyclos-api` branch; absent in production |
+| `CYCLOS_*` | unset | Cyclos REST API for the member directory (`annuaire.html`, `mes_fonctions.php`). Set in production and preprod by Ansible; when absent, the directory page renders empty |
 
 Adding a new one means reading it in `config/mes_options.php` and passing it in
 `compose.yaml` — that is all. Under mod_php the container environment *is* the Apache
@@ -429,8 +429,8 @@ iptables -I DOCKER-USER -s 172.28.0.0/24 -d <smtp-relay> -p tcp --dport 587 -j A
 iptables -A DOCKER-USER -s 172.28.0.0/24 -j REJECT
 ```
 
-SMTP is currently the only egress the site needs. When `cyclos-api` ships it will need
-a second ACCEPT for the Cyclos host on 443 — add it then, not pre-emptively.
+The site needs two egress destinations: the SMTP relay, and the Cyclos API on 443 for
+the member directory — add a second ACCEPT for the Cyclos host.
 
 `DOCKER-USER` is used because Docker flushes its own chains on restart. This is report
 recommendation #5; `wget` reached `pastebin.support.one` at 13:57:33 on 21 August.
@@ -441,18 +441,18 @@ recommendation #5; `wget` reached `pastebin.support.one` at 13:57:33 on 21 Augus
 
 Things found while writing this that are not resolved here.
 
-- **The Cyclos integration is unreleased work on the `cyclos-api` branch.** It is not
-  deployed and never was: the `mes_options.php` recovered from the compromised prod
-  webroot contains no Cyclos configuration, and `grep -ri cyclos` across the preserved
-  configs returns nothing. The dev token pointing at `test-moncompte.mlml.fr` was
-  therefore not exposed by this incident and does not belong on the report's rotation
-  list. The constants are defined here only when the environment supplies them, so
-  production runs without them and the branch works by setting variables rather than
-  by editing the image.
-- **When `cyclos-api` merges, it must use `recuperer_url()`.** `allow_url_fopen = Off`
+- **The Cyclos integration was not deployed at the time of the incident.** The
+  `mes_options.php` recovered from the compromised prod webroot contains no Cyclos
+  configuration, and `grep -ri cyclos` across the preserved configs returns nothing.
+  The dev token pointing at `test-moncompte.mlml.fr` was therefore not exposed by this
+  incident and does not belong on the report's rotation list. The integration has
+  since been merged (member directory, `annuaire.html`); its constants are defined
+  only when the environment supplies them, so the token is injected by Ansible and
+  never baked into the image.
+- **The Cyclos client must keep using `recuperer_url()`.** `allow_url_fopen = Off`
   blocks `file_get_contents('https://…')`, so an HTTP client written the obvious way
-  will fail. Worth settling on the branch rather than at merge. The fix is to use
-  SPIP's own fetcher, never to re-enable the setting. Noted in the ini as well.
+  will fail. The fix is to use SPIP's own fetcher, never to re-enable the setting.
+  Noted in the ini as well.
 - **`_SPIP_CHMOD` was `0777`.** The image sets `0750` (SPIP applies it to `mkdir()`
   directly and to files as `& 0666`, so: 0750 dirs, 0640 files). The old value is how
   `/var/www/mlml.fr` ended up world-writable throughout its plugin tree.

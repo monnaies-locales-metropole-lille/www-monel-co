@@ -58,9 +58,10 @@ services:
 
     environment:
       MONEL_BAZAAR_VIDEO_ID: ${MONEL_BAZAAR_VIDEO_ID:-50}
-      # Cyclos: unset in production. The integration is on the `cyclos-api`
-      # branch and not deployed, so these are optional by design — mes_options.php
-      # skips the whole block when they are absent. Do not make them required.
+      # Cyclos API for the member directory (annuaire). Set in production and
+      # preprod by Ansible. Optional by design — mes_options.php skips the whole
+      # block when they are absent and the directory renders empty. Do not make
+      # them required.
       #
       # Note: with mod_php, getenv() sees the entire container environment — there
       # is no php-fpm env allowlist to hide behind. Keep this list minimal and put

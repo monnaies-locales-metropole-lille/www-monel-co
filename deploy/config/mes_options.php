@@ -113,13 +113,12 @@ if ($monel_test_email_dest !== false) {
 }
 
 // ---------------------------------------------------------------------------
-// Cyclos API — not in production
+// Cyclos API — member directory
 // ---------------------------------------------------------------------------
-// The integration lives on the `cyclos-api` branch and has never been deployed;
-// the prod mes_options.php recovered from the compromised webroot contains no
-// Cyclos configuration at all. These constants are therefore defined only when
-// the environment supplies them, so the production image runs without them and
-// the branch works by setting the variables rather than by editing this file.
+// Used by the annuaire page (annuaire.html, mes_fonctions.php). Ansible supplies
+// these in production and preprod. They are optional: without them the constants
+// stay undefined and the directory renders empty instead of the site failing, so
+// a copy of the image can run without a Cyclos token.
 //
 // The token is a secret: inject it, never commit it.
 if (getenv('CYCLOS_API_URL') && getenv('CYCLOS_ACCESS_TOKEN')) {
