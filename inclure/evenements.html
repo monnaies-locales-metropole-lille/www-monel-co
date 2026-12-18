@@ -1,0 +1,36 @@
+[(#REM)
+  Les 3 prochains événements (plugin agenda), en vignettes vers leur article.
+  Affichage seul : ne pas appeler ici le formulaire d'inscription du plugin
+  (participer_evenement), voir deploy/README.md. Ne pas écrire sa balise dans ce
+  commentaire : SPIP l'exécuterait.
+]
+<B_evt>
+<div id="evenements" class="container">
+  <div class="row w-100 mw-100 justify-content-center">
+    <div class="col d-flex align-items-center px-0">
+      <img src="#CHEMIN{img/fleche.svg}">
+      <span class="ml-3 large"><b>Événements à venir</b></span>
+    </div>
+  </div>
+  <div class="d-flex flex-column align-items-center mt-3 mb-4">
+    <div class="row w-100 mw-100">
+      <BOUCLE_evt(EVENEMENTS){!evenement_passe}{par date_debut}{0,3}>
+      <BOUCLE_evt_art(ARTICLES){id_article}{statut=publie}>
+        <div class="col col-12 col-md-4 px-0">
+          <div class="rectangle-3d fond-blanc my-3 mx-md-3">
+            <a href="#URL_ARTICLE"><span class="panel-link"></span></a>
+            <div style="aspect-ratio: 8 / 8;">
+              <img class="img-prev-article" src="[(#LOGO_ARTICLE_SURVOL|sinon{#LOGO_ARTICLE_NORMAL}|extraire_attribut{src})]"/>
+            </div>
+            <div class="ml-3">
+              <div class="txt-bleu-clair small mt-2">[(#_evt:DATE_DEBUT|nom_jour|ucfirst) ][(#_evt:DATE_DEBUT|affdate)]</div>
+              <div class="mt-2 mb-2" style="min-height: 4.5rem;"><b>[(#_evt:TITRE|couper{80})]</b></div>
+            </div>
+          </div>
+        </div>
+      </BOUCLE_evt_art>
+      </BOUCLE_evt>
+    </div>
+  </div>
+</div>
+</B_evt>

@@ -17,7 +17,8 @@
 # To refresh a pin after review: edit the line, then run ./bin/check-updates.sh --rehash
 #
 # Every plugin here is used by the site: bootstrap4 + scssphp build css/bootstrap.css,
-# facteur sends the "rejoindre" form mail, nospam protects that form. Formidable and
+# facteur sends the "rejoindre" form mail, nospam protects that form, agenda holds
+# the events shown on actu.html (calendriermini is its dependency). Formidable and
 # its dependencies (saisies, verifier, yaml, select2, spip_bonux) were removed on
 # 2026-12-16: no form was ever built with it. Do not add a plugin nothing uses.
 

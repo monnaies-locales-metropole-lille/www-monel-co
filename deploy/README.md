@@ -52,8 +52,8 @@ Added after the rebuild (not part of the recovered install):
 
 | Plugin | Pinned | Why |
 |---|---|---|
-| agenda | 5.2.1 | events displayed on `agenda.html` |
-| calendriermini | 4.1.1 | required by agenda (`#CALENDRIER_MINI`) |
+| agenda | 5.2.1 | events attached to articles: "Événements à venir" on `actu.html`, date and place on the event's article |
+| calendriermini | 4.1.1 | required by agenda (not used by the templates) |
 
 Agenda ships a public sign-up form (`participer_evenement`). It stays inert: it only
 renders for events whose `inscription` flag is set, the checkbox for that flag is hidden

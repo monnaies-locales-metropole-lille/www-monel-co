@@ -40,6 +40,12 @@
             <div class="normal article-chapo mt-3">
               #CHAPO
             </div>
+            <BOUCLE_evt(EVENEMENTS){id_article}{par date_debut}>
+            <div class="article-evenement [(#COMPTEUR_BOUCLE|>{1}|?{mt-3,mt-5})]">
+              <div class="large article-evenement-date"><b>[(#DATE_DEBUT|agenda_affdate_debut_fin{#DATE_FIN,#HORAIRE})]</b></div>
+              [<div class="mt-2">(#LIEU)[, (#ADRESSE|PtoBR)]</div>]
+            </div>
+            </BOUCLE_evt>
             <div class="normal article-main mt-5">
               #TEXTE
             </div>
@@ -49,7 +55,7 @@
           </div>
         </BOUCLE_article>
         <div class="txt-bleu-clair" style="margin-top: 4rem;">
-          LIRE AUSSI
+          <BOUCLE_est_evt(EVENEMENTS){id_article}{tout}{0,1}>VOIR AUSSI</BOUCLE_est_evt>LIRE AUSSI<//B_est_evt>
         </div>
       </div>
       #INCLURE{fond=inclure/mosaic, env, doublons}

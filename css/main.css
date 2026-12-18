@@ -375,6 +375,13 @@ a.spip_out::after {
   text-decoration-skip-ink: none;
 }
 
+.article-evenement-date b {
+  text-decoration: underline;
+  text-decoration-color: #B9DFE4;
+  text-decoration-thickness: 25%;
+  text-decoration-skip-ink: none;
+}
+
 .panel-link {
   position: absolute;
   width: 100%;

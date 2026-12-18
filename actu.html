@@ -1,5 +1,8 @@
 [(#SET{id_rubrique_actu, 1})]
 [(#SET{id_tag_carousel, 1})]
+[(#REM) Les articles d'événement (agenda) ne figurent que dans inclure/evenements. ]
+#SET{ids_evt,#LISTE{0}}
+<BOUCLE_ids_evt(EVENEMENTS){tout}>[(#SET{ids_evt,#GET{ids_evt}|push{#ID_ARTICLE}})]</BOUCLE_ids_evt>
 <!doctype html>
 <html lang="fr">
   <head>
@@ -10,6 +13,7 @@
     <div class="container-fluid">
       #INCLURE{fond=inclure/nav}
       <hr/>
+      <BOUCLE_test_evt(CONDITION){si #ENV{id_mot}|non}>#INCLURE{fond=inclure/evenements}</BOUCLE_test_evt>
       <div id="titre" class="container">
         <div class="d-flex flex-column align-items-center">
           <div class="row w-100 mw-100 justify-content-center">
@@ -31,7 +35,7 @@
         <BOUCLE_test_car(CONDITION){si #ENV{id_mot}|non}>
           <div id="carouselArticles" class="carousel slide" data-ride="carousel">
             <div class="carousel-inner">
-              <BOUCLE_carrousel(ARTICLES){statut=publie}{id_rubrique=#GET{id_rubrique_actu}}{id_mot=#GET{id_tag_carousel}}{par date}{inverse}{doublons}>
+              <BOUCLE_carrousel(ARTICLES){statut=publie}{id_rubrique=#GET{id_rubrique_actu}}{id_mot=#GET{id_tag_carousel}}{id_article !IN #GET{ids_evt}}{par date}{inverse}{doublons}>
                 <div class="carousel-item [(#COMPTEUR_BOUCLE|=={1}) active]">
                   <a href="#URL_ARTICLE"><span class="panel-link"></span></a>
                   <div class="d-flex justify-content-center mt-3">

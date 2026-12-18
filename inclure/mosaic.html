@@ -1,8 +1,11 @@
 [(#SET{id_rubrique_actu, 1})]
+[(#REM) Les articles d'événement (agenda) ne figurent que dans inclure/evenements. ]
+#SET{ids_evt,#LISTE{0}}
+<BOUCLE_ids_evt(EVENEMENTS){tout}>[(#SET{ids_evt,#GET{ids_evt}|push{#ID_ARTICLE}})]</BOUCLE_ids_evt>
 <div id="mosaic" class="container">
   <div class="d-flex flex-column align-items-center mt-3">
     <div class="row w-100 mw-100 position-relative">
-      <BOUCLE_mos_art(ARTICLES){statut=publie}{id_rubrique=#GET{id_rubrique_actu}}{id_mot?}{0,6}{par date}{inverse}{doublons}>
+      <BOUCLE_mos_art(ARTICLES){statut=publie}{id_rubrique=#GET{id_rubrique_actu}}{id_article !IN #GET{ids_evt}}{id_mot?}{0,6}{par date}{inverse}{doublons}>
         <div class="col col-12 col-md-4 px-0">
           <div class="rectangle-3d fond-blanc my-3 mx-md-3">
             <a href="#URL_ARTICLE"><span class="panel-link"></span></a>
